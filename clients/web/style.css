@@ -44,6 +44,25 @@ main { display: flex; min-height: 0; }
 .bar > i { display: block; height: 100%; background: var(--good); }
 .bar.low > i { background: var(--bad); }
 
+/* ---- conversations of the selected person ---- */
+#talk { overflow-y: auto; flex: 1; min-height: 60px; }
+#talk ul { list-style: none; margin: 0; padding: 0; }
+.partner { display: grid; grid-template-columns: auto 1fr auto; gap: 0 8px; align-items: center; padding: 4px; border-radius: 3px; cursor: pointer; }
+.partner:hover { background: var(--line); }
+.partner .who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.partner .count { color: var(--muted); font-size: 12px; }
+.partner .last { grid-column: 2 / 4; color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.partner.nobody .who { color: var(--muted); font-style: italic; }
+.talk-head { display: flex; gap: 8px; align-items: center; padding-bottom: 6px; position: sticky; top: 0; background: var(--panel); }
+.talk-head button { padding: 1px 8px; font-size: 12px; }
+.talk-head .who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.line { padding: 4px 6px; margin: 4px 0; border-radius: 6px; background: var(--bg); border-left: 3px solid var(--line); max-width: 92%; overflow-wrap: anywhere; }
+.line.mine { margin-left: auto; border-left: none; border-right: 3px solid var(--accent); }
+.line .meta { display: flex; gap: 6px; color: var(--muted); font-size: 11px; margin-bottom: 2px; }
+.line .meta .vol { color: var(--accent); }
+.line .text { white-space: pre-wrap; }
+.talk-note { color: var(--muted); font-size: 12px; margin: 4px 0; }
+
 #events { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; }
 #events li { padding: 2px 0; border-bottom: 1px dotted var(--line); }
 #events .t { color: var(--muted); margin-right: 6px; }

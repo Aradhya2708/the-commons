@@ -125,3 +125,50 @@ class Launcher(WorldCase):
         finally:
             server.shutdown()
             server.server_close()
+
+
+class Conversations(WorldCase):
+    """Who said what to whom, rebuilt from the event history for viewers."""
+
+    def say(self, who, text, volume='speak'):
+        self.act(who, type='say', text=text, volume=volume)
+
+    def test_a_conversation_is_grouped_by_the_other_person(self):
+        self.say(self.a, 'hello B')
+        self.say(self.b, 'hello A')
+        self.say(self.c, 'anyone there?')                     # C is far away: nobody hears
+        listing = self.service.conversations('admin', self.id(self.a))
+        self.assertEqual(listing['name'], 'A')
+        self.assertEqual([(p['id'], p['name'], p['said'], p['heard']) for p in listing['partners']],
+                         [(self.id(self.b), 'B', 1, 1)])
+        self.assertEqual(listing['partners'][0]['last']['text'], 'hello A')
+        thread = self.service.conversations('admin', self.id(self.a), self.id(self.b))
+        self.assertEqual([(l['speaker'], l['text']) for l in thread['lines']],
+                         [(self.id(self.a), 'hello B'), (self.id(self.b), 'hello A')])
+        self.assertEqual(thread['names'][self.id(self.b)], 'B')
+        alone = self.service.conversations('admin', self.id(self.c))
+        self.assertEqual([(p['id'], p['said']) for p in alone['partners']], [('nobody', 1)])
+        self.assertEqual(self.service.conversations('admin', self.id(self.c), 'nobody')['lines'][0]['text'],
+                         'anyone there?')
+
+    def test_only_researchers_read_conversations(self):
+        with self.assertRaises(Unauthorized):
+            self.service.conversations(self.a['token'], self.id(self.a))
+        with self.assertRaises(Exception):
+            self.service.conversations('admin', 'no-such-person')
+
+    def test_the_log_catches_up_and_reports_no_change(self):
+        first = self.service.conversations('admin', self.id(self.a))
+        self.assertEqual(first['partners'], [])
+        self.assertEqual(self.service.conversations('admin', self.id(self.a), version=first['version']),
+                         {'unchanged': True, 'version': first['version']})
+        self.say(self.b, 'are you there?')
+        later = self.service.conversations('admin', self.id(self.a), version=first['version'])
+        self.assertEqual([(p['id'], p['heard']) for p in later['partners']], [(self.id(self.b), 1)])
+        self.assertNotEqual(later['version'], first['version'])
+
+    def test_reading_conversations_never_holds_the_write_lock(self):
+        self.say(self.a, 'hello B')
+        with self.service.store.transaction():               # a tick in progress elsewhere
+            listing = self.service.conversations('admin', self.id(self.b))
+        self.assertEqual(listing['partners'][0]['id'], self.id(self.a))

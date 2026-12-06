@@ -20,7 +20,8 @@ const AGENTS_KEY = 'commons-agents';                 // kept in this browser (lo
 
 const view = {base: null, engine: null, role: null, me: null, map: null, config: null, scene: null,
               source: null, mode: null, frame: null, selected: null, names: new Map(),
-              lastPanel: 0, lastEventTick: -1, player: null, god: null};
+              lastPanel: 0, lastEventTick: -1, player: null, god: null,
+              talk: {agent: null, partner: null, version: null}};
 window.commonsViewer = view;            // for poking at from the browser's developer console
 
 // ---- engine and credentials -------------------------------------------------------------
@@ -225,6 +226,7 @@ function setMode(mode) {
   $('#events-title').textContent = mode === 'play' ? 'What you notice' : 'Happenings';
   view.lastEventTick = -1;
   view.selected = null;
+  openTalk(null);
   const status = text => { $('#status').textContent = text; if (text === 'credential refused') signOut(); };
   if (mode === 'play') {
     view.player = new Player({engine: view.engine, scene: view.scene, me: view.me, config: view.config,
@@ -426,6 +428,7 @@ function select(id, follow) {
   if (view.god) view.god.selected = id;
   if (follow && id) view.scene.follow(id);
   if (view.frame && !view.player) { renderPeople(view.frame); renderSelected(view.frame); }
+  if (!view.player && id !== view.talk.agent) openTalk(id);
 }
 
 function renderSelected(frame) {
@@ -440,6 +443,98 @@ function renderSelected(frame) {
       a.pregnant && ['', 'pregnant'], a.carried_by && ['', `carried by ${nameOf(a.carried_by)}`],
     ]), bars(a.needs)),
     ...(view.god ? view.god.selectedControls(a) : []));
+}
+
+// ---- the selected person's conversations (watching, replay, god, spectating) ------------
+// Speech bubbles vanish after a tick; the engine rebuilds what was said from its history
+// (research/conversations, or the delayed, face-only public/conversations for spectators).
+// First: everyone they talked with, most recent first. Click one: the whole conversation.
+
+const TALK_REFRESH_MS = 5000;
+const NOBODY = 'nobody';                    // words said within no one's hearing
+
+function openTalk(agent, partner = null) {
+  view.talk = {agent, partner, version: null};
+  $('#talk-count').textContent = '';
+  const box = $('#talk');
+  box.className = 'muted';
+  box.textContent = agent ? 'Listening back…' : 'Click someone to see who they have talked with.';
+  if (agent) loadTalk();
+}
+
+async function loadTalk() {
+  const {agent, partner, version} = view.talk;
+  if (!agent || view.player || !view.engine || $('#talk-section').hidden) return;
+  const fresh = version === null;
+  if (!fresh && (document.hidden || (!partner && $('#talk').matches(':hover')))) return;   // unseen, or don't reorder under the pointer
+  const base = view.role === 'spectator' ? 'public/conversations' : 'research/conversations';
+  const query = [`agent=${encodeURIComponent(agent)}`, partner && `with=${encodeURIComponent(partner)}`,
+                 !fresh && `version=${encodeURIComponent(version)}`].filter(Boolean).join('&');
+  let data;
+  try {
+    data = await view.engine.get(`${base}?${query}`);
+  } catch (error) {
+    if (view.talk.agent === agent && view.talk.partner === partner && fresh) {
+      $('#talk').className = 'muted';
+      $('#talk').textContent = `Could not read conversations: ${error.message}`;
+    }
+    return;
+  }
+  if (view.talk.agent !== agent || view.talk.partner !== partner || data.unchanged) return;   // moved on, or nothing new
+  view.talk.version = data.version;
+  if (partner) renderThread(data, fresh); else renderPartners(data);
+}
+setInterval(loadTalk, TALK_REFRESH_MS);
+
+const faceOf = id => view.frame?.agents.find(a => a.id === id)?.face ?? id;
+const talkName = (id, names = {}) => id === NOBODY ? 'no one' : names[id] ?? nameOf(id);
+
+function renderPartners(data) {
+  const box = $('#talk'), names = {[data.agent]: data.name};
+  $('#talk-count').textContent = data.lines ? String(data.lines) : '';
+  if (!data.partners.length) {
+    box.className = 'muted';
+    box.textContent = `${talkName(data.agent, names)} has not talked with anyone yet.`;
+    return;
+  }
+  box.className = '';
+  box.replaceChildren(el('ul', {}, data.partners.map(p => {
+    const known = {...names, [p.id]: p.name}, nobody = p.id === NOBODY;
+    return el('li', {class: `partner${nobody ? ' nobody' : ''}`, title: 'Show the whole conversation',
+                     onclick: () => openTalk(data.agent, p.id)},
+      nobody ? el('span', {class: 'swatch'}) : swatch(faceOf(p.id)),
+      el('span', {class: 'who'}, nobody ? 'said to no one' : talkName(p.id, known)),
+      el('span', {class: 'count', title: `${p.said} said, ${p.heard} heard; last at tick ${p.last_tick}`},
+         `${p.lines} line${p.lines === 1 ? '' : 's'} ›`),
+      el('span', {class: 'last'}, `${talkName(p.last.speaker, known)}: “${p.last.text}”`));
+  })));
+}
+
+function renderThread(data, fresh) {
+  const box = $('#talk'), names = data.names || {};
+  const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
+  $('#talk-count').textContent = String(data.total);
+  const title = data.with === NOBODY ? `${talkName(data.agent, names)}, to no one`
+                                     : `${talkName(data.agent, names)} ↔ ${talkName(data.with, names)}`;
+  box.className = '';
+  box.replaceChildren(
+    el('div', {class: 'talk-head'},
+      el('button', {type: 'button', title: 'Everyone they talked with', onclick: () => openTalk(data.agent)}, '← all'),
+      el('span', {class: 'who'}, title)),
+    data.total > data.lines.length && el('p', {class: 'talk-note'},
+      `Showing the last ${data.lines.length} of ${data.total} lines.`),
+    ...data.lines.map(line => {
+      const others = line.heard_by.filter(id => id !== data.agent && id !== data.with);
+      return el('div', {class: `line${line.speaker === data.agent ? ' mine' : ''}`},
+        el('div', {class: 'meta'},
+          el('span', {}, talkName(line.speaker, names)),
+          el('span', {}, `tick ${line.tick}`),
+          line.volume !== 'speak' && el('span', {class: 'vol'}, line.volume),
+          others.length > 0 && el('span', {title: 'Others who heard it'},
+                                  `+ ${others.map(id => talkName(id, names)).join(', ')}`)),
+        el('div', {class: 'text'}, line.text));
+    }));
+  if (fresh || atBottom) box.scrollTop = box.scrollHeight;
 }
 
 // ---- go ---------------------------------------------------------------------------------
