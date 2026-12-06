@@ -1,0 +1,8 @@
+# Paths kept out of everything public: the Hugging Face Space and the GitHub repo.
+# brains/ is developed separately (by Codex); the files below need it to run.
+# Read by tools/deploy-space.ps1 and tools/publish-github.ps1. One path per line.
+brains
+tests/test_brains.py
+tests/test_water_learning.py
+tools/lineage_trial.py
+tools/run-village.ps1

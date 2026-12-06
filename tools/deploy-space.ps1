@@ -17,14 +17,24 @@ $commit = (git rev-parse --short $Ref).Trim()
 if ($LASTEXITCODE -ne 0) { throw "Unknown ref $Ref" }
 Write-Host "Deploying $Ref ($commit) to $Space ($url)"
 
+# Paths never made public (tools/private-paths.txt, as committed in $Ref).
+$private = @(git show "${Ref}:tools/private-paths.txt" | Where-Object { $_ -and -not $_.StartsWith('#') } | ForEach-Object { $_.Trim() })
+if (-not $private) { throw "tools/private-paths.txt is missing from $Ref" }
+
 # Upload a clean snapshot of the commit: never the working tree, which holds
-# databases, run folders and uncommitted work.
+# databases, run folders and uncommitted work. Private paths are left out of the
+# upload and deleted from the Space in the same commit.
 $tmp = Join-Path ([IO.Path]::GetTempPath()) ("commons-deploy-" + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory $tmp | Out-Null
 try {
   git archive --format=zip -o "$tmp\src.zip" $Ref
   Expand-Archive "$tmp\src.zip" "$tmp\src"
-  $out = & $hf upload $Space "$tmp\src" . --repo-type space --commit-message "The Commons $commit" | Out-String
+  $delete = @()
+  foreach ($path in $private) {
+    Remove-Item -Recurse -Force (Join-Path "$tmp\src" $path) -ErrorAction SilentlyContinue -Confirm:$false
+    $delete += '--delete'; $delete += $path; $delete += '--delete'; $delete += "$path/*"
+  }
+  $out = & $hf upload $Space "$tmp\src" . --repo-type space --commit-message "The Commons $commit" @delete | Out-String
   if ($out -notmatch '/commit/([0-9a-f]{40})') { Write-Host $out; throw 'Upload failed' }
   $sha = $Matches[1]
   Write-Host "Uploaded as Space commit $sha; waiting for it to run..."

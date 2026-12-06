@@ -12,7 +12,7 @@ people and coding agents. For hosting your *own* copy anywhere, see
 | Hugging Face Space | https://huggingface.co/spaces/KenobiObiWan66/the-commons (id `KenobiObiWan66/the-commons`, public) |
 | Hardware | ZeroGPU (`zero-a10g`), free tier. No GPU is ever used. |
 | SDK | Gradio, `app_file: app.py`, Python 3.12 (front matter at the top of `README.md`) |
-| Source of truth | the `main` branch of this repository. The Space repo only ever receives snapshots of `main`. |
+| Source of truth | the `main` branch of this repository. The Space repo only receives snapshots of `main` without the private paths (below). |
 | Join code | `commons-open`, public: it is shown on the landing page |
 | Public code | https://github.com/Aradhya2708/the-commons: the core game without `brains/`, published from `main` |
 
@@ -45,7 +45,7 @@ the Space, and the world starts over.**
 | --- | --- | --- | --- |
 | `COMMONS_ADMIN_TOKEN` | secret | (never in files) | researcher / operator token |
 | `COMMONS_JOIN_CODE` | variable | `commons-open` | joining is open with this code |
-| `COMMONS_REPO_URL` | variable | the Space URL | where "run your own world" points |
+| `COMMONS_REPO_URL` | variable | `https://github.com/Aradhya2708/the-commons` | where "run your own world" points |
 | `COMMONS_SPECTATE_DELAY` | variable | `live` | public view shows the present |
 | `COMMONS_SPECTATE_NAMES` | variable | `1` | public watchers see names |
 
@@ -115,9 +115,11 @@ it, as a new world.
 
 https://github.com/Aradhya2708/the-commons is the public home of the code. It holds
 the core game (engine, host, web client, SDK, docs and tools) **without `brains/`**,
-which is developed separately. These files need `brains/` and are left out too:
-`tests/test_brains.py`, `tests/test_water_learning.py`, `tools/lineage_trial.py` and
-`tools/run-village.ps1`.
+which is developed separately. The paths kept private are listed in
+`tools/private-paths.txt`: `brains/` and the files that need it. Both the GitHub
+repo and the Hugging Face Space leave them out, and `deploy-space.ps1` deletes them
+from the Space if they are ever there. Add a line to that file to keep something
+else private.
 
 GitHub's history is separate from `main`'s: each publish adds one commit with the
 tree of `main` minus those paths. `main` itself is never pushed.

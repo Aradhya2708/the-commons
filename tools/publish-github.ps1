@@ -10,11 +10,10 @@ param(
   [string]$Message = ''
 )
 $ErrorActionPreference = 'Continue'
-# brains/ is developed separately; these files need it to run.
-$private = @('brains', 'tests/test_brains.py', 'tests/test_water_learning.py',
-             'tools/lineage_trial.py', 'tools/run-village.ps1')
-
 Set-Location (Split-Path $PSScriptRoot -Parent)
+# Paths never made public (tools/private-paths.txt, as committed in $Ref).
+$private = @(git show "${Ref}:tools/private-paths.txt" | Where-Object { $_ -and -not $_.StartsWith('#') } | ForEach-Object { $_.Trim() })
+if (-not $private) { throw "tools/private-paths.txt is missing from $Ref" }
 if (-not (git remote get-url origin 2>$null)) {
   git remote add origin https://github.com/Aradhya2708/the-commons.git
 }
