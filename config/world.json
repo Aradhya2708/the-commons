@@ -1,0 +1,211 @@
+{
+  "width": 32,
+  "height": 22,
+  "seed": 42,
+  "exchange_radius": 1,
+  "gather_limit": 4,
+  "writing_materials": {"wood": 1},
+
+  "time": {
+    "ticks_per_day": 1024,
+    "days_per_year": 12,
+    "tick_seconds": 5,
+    "resource_interval": 16,
+    "wildlife_interval": 4
+  },
+
+  "seasons": [
+    {"name": "spring", "days": 3, "temperature": 0,   "growth": 1.2, "breeding": 1.5},
+    {"name": "summer", "days": 3, "temperature": 4,   "growth": 1.0, "breeding": 1.0},
+    {"name": "autumn", "days": 3, "temperature": -3,  "growth": 0.6, "breeding": 0.5},
+    {"name": "winter", "days": 3, "temperature": -10, "growth": 0.1, "breeding": 0.0}
+  ],
+
+  "patches": [
+    {"terrain": "forest", "x": 8, "y": 7, "rx": 5, "ry": 5},
+    {"terrain": "forest", "x": 25, "y": 16, "rx": 5, "ry": 4},
+    {"terrain": "meadow", "x": 20, "y": 6, "rx": 6, "ry": 4},
+    {"terrain": "meadow", "x": 7, "y": 17, "rx": 5, "ry": 3},
+    {"terrain": "rock", "x": 27, "y": 3, "rx": 3, "ry": 2},
+    {"terrain": "rock", "x": 3, "y": 12, "rx": 2, "ry": 2},
+    {"terrain": "water", "x": 16, "y": 12, "rx": 4, "ry": 5}
+  ],
+
+  "resources": {
+    "water":   {"capacity": 100, "weight": 1, "growth": {"model": "constant", "amount": 100}, "need": "water", "nutrition": 20},
+    "fish":    {"capacity": 12,  "weight": 1, "growth": {"model": "logistic", "rate": 0.5, "spread": 0.2}, "need": "food", "nutrition": 20, "shelf_life_days": 2, "preserves_into": "dried_fish"},
+    "berries": {"capacity": 12,  "weight": 0.2, "growth": {"model": "logistic", "rate": 0.4, "spread": 0.3}, "need": "food", "nutrition": 12, "shelf_life_days": 3, "preserves_into": "dried_berries", "planting": {"habitats": ["forest", "meadow", "grass"]}},
+    "wood":    {"capacity": 30,  "weight": 2, "growth": {"model": "logistic", "rate": 0.08, "spread": 0.05, "sprouting": 0.6}},
+    "fiber":   {"capacity": 20,  "weight": 0.5, "growth": {"model": "logistic", "rate": 0.5, "spread": 0.3}, "planting": {"habitats": ["meadow", "grass"]}},
+    "stone":   {"capacity": 40,  "weight": 3, "growth": {"model": "none"}},
+    "meat":    {"capacity": 0,   "weight": 1, "growth": {"model": "none"}, "need": "food", "nutrition": 25, "shelf_life_days": 3, "preserves_into": "dried_meat"},
+    "hide":    {"capacity": 0,   "weight": 1, "growth": {"model": "none"}},
+    "dried_meat":    {"capacity": 0, "weight": 0.5,  "growth": {"model": "none"}, "need": "food", "nutrition": 25, "shelf_life_days": 30},
+    "dried_fish":    {"capacity": 0, "weight": 0.5,  "growth": {"model": "none"}, "need": "food", "nutrition": 20, "shelf_life_days": 25},
+    "dried_berries": {"capacity": 0, "weight": 0.15, "growth": {"model": "none"}, "need": "food", "nutrition": 12, "shelf_life_days": 30},
+    "stone_axe": {"capacity": 0, "weight": 2, "growth": {"model": "none"}},
+    "spear":     {"capacity": 0, "weight": 2, "growth": {"model": "none"}},
+    "basket":    {"capacity": 0, "weight": 0.5, "growth": {"model": "none"}}
+  },
+
+  "wildlife": {
+    "grazer":  {"count": 8, "carrying_capacity": 16, "birth_rate": 0.3, "yield": {"meat": 4, "hide": 2},  "hunters_required": 1, "habitat": ["forest", "meadow"], "taming": {"food": {"berries": 3}}},
+    "aurochs": {"count": 3, "carrying_capacity": 6,  "birth_rate": 0.15, "yield": {"meat": 16, "hide": 6}, "hunters_required": 2, "habitat": ["meadow", "grass"], "danger": {"chance": 0.25, "damage": 20}}
+  },
+
+  "tools": {
+    "stone_axe": {"materials": {"wood": 1, "stone": 2}, "boosts": {"building": 0.3, "gathering": 0.15}, "break_chance": 0.02},
+    "spear":     {"materials": {"wood": 2, "stone": 1}, "boosts": {"hunting": 0.35, "combat": 0.2}, "break_chance": 0.03},
+    "basket":    {"materials": {"fiber": 6}, "carrying_bonus": 15, "break_chance": 0.0}
+  },
+
+  "carrying": {"capacity": 30, "infant_weight": 8},
+
+  "buildings": {
+    "hut": {"materials": {"wood": 8, "fiber": 4}, "labor": 4, "warmth": 12, "storage": 20, "spoilage": 0.7},
+    "insulated_hut": {"materials": {"wood": 12, "fiber": 8, "stone": 6, "hide": 2}, "labor": 8, "warmth": 22, "upgrades_from": "hut", "storage": 30, "spoilage": 0.6},
+    "storehouse": {"materials": {"wood": 10, "stone": 6, "fiber": 4}, "labor": 6, "warmth": 0, "storage": 150, "spoilage": 0.3}
+  },
+
+  "preservation": {"fuel_per_unit": 16, "maximum_batch": 6},
+
+  "farming": {"tended_growth": 2.5, "tended_days": 2},
+
+  "herding": {"home_range": 2, "follow_range": 3},
+
+  "illness": {
+    "interval": 16,
+    "chance_per_day": 0.3,
+    "warmth_threshold": 40,
+    "duration_days": 1.5,
+    "capability": 0.7,
+    "damage_per_day": 8,
+    "immunity_days": 6,
+    "tending_shortens_days": 0.5,
+    "contagion": {"radius": 1, "chance_per_day": 0.4}
+  },
+
+  "wounds": {
+    "per_damage": 1,
+    "bleeding_per_day": 60,
+    "healing_per_day": 10,
+    "tended_healing_per_day": 30,
+    "festers_above": 50,
+    "capability_at_worst": 0.4,
+    "tend_amount": 15,
+    "tend_days": 2,
+    "self_tending": 0.5,
+    "tend_materials": {"fiber": 1}
+  },
+
+  "survival": {
+    "food_decay_per_day": 64,
+    "water_decay_per_day": 96,
+    "cold_decay_per_day": 160,
+    "warmth_recovery_per_day": 128,
+    "damage_per_day": 160,
+    "healing_per_day": 32,
+    "day_temperature": 18,
+    "night_temperature": 0,
+    "comfort_temperature": 16,
+    "fire_radius": 1,
+    "fire_warmth": 18,
+    "ticks_per_wood": 128
+  },
+
+  "energy": {
+    "decay_per_day": 96,
+    "sleep_recovery_per_day": 384,
+    "capability_at_zero": 0.5,
+    "shout_cost": 2,
+    "intimacy_cost": 3
+  },
+
+
+  "life": {
+    "infant_until": 2,
+    "adult_age": 18,
+    "fertility": {"female": [18, 45], "male": [18, 70]},
+    "conception_chance": 0.2,
+    "lactation_fertility": 0.05,
+    "pregnancy_days": 9,
+    "pregnancy_noticed_after_days": 1.5,
+    "pregnancy_visible_after_days": 4.5,
+    "pregnancy_need_multiplier": 1.3,
+    "pregnancy_capability": 0.75,
+    "birth_health_cost": 30,
+    "lactation_days": 24,
+    "nurse_food": 30,
+    "nurse_water": 40,
+    "nurse_cost": 10,
+    "child_capability_at_birth": 0.2,
+    "prime_until": 40,
+    "capability_at_80": 0.5,
+    "mortality_per_year_at_birth": 0.001,
+    "mortality_doubling_years": 8,
+    "remains_days": 3
+  },
+
+  "conflict": {
+    "resistance": 0.5,
+    "strike_damage": 20,
+    "miscarriage_chance": 0.3
+  },
+
+  "teaching": {"bonus": 2.0},
+
+  "speech": {"whisper": 1, "speak": 3, "shout": 7},
+
+  "perception": {
+    "minimum_radius": 2,
+    "maximum_radius": 8,
+    "distance_penalty": 0.4,
+    "sleeping_hearing": 0.5,
+    "darkness": {"night_vision": 0.4, "fire_light_radius": 2}
+  },
+
+  "skills": {
+    "perception": {"initial": 20, "minimum_success": 0.55, "maximum_success": 0.95, "success_learning": 0.4, "failure_learning": 0.15},
+    "gathering":  {"initial": 20, "minimum_success": 0.55, "maximum_success": 0.98, "success_learning": 0.4, "failure_learning": 0.15},
+    "hunting":    {"initial": 20, "minimum_success": 0.2, "maximum_success": 0.95, "success_learning": 0.5, "failure_learning": 0.2},
+    "building":   {"initial": 20, "minimum_success": 0.5, "maximum_success": 0.98, "success_learning": 0.4, "failure_learning": 0.15},
+    "crafting":   {"initial": 20, "minimum_success": 0.4, "maximum_success": 0.95, "success_learning": 0.4, "failure_learning": 0.15},
+    "combat":     {"initial": 20, "minimum_success": 0.3, "maximum_success": 0.9, "success_learning": 0.4, "failure_learning": 0.2},
+    "herding":    {"initial": 20, "minimum_success": 0.3, "maximum_success": 0.95, "success_learning": 0.4, "failure_learning": 0.15},
+    "medicine":   {"initial": 20, "minimum_success": 0.5, "maximum_success": 0.95, "success_learning": 0.4, "failure_learning": 0.15}
+  },
+
+  "action_rules": {
+    "move":      {"duration": 1, "minimum_age": 1},
+    "gather":    {"duration": 3, "skill": "gathering", "minimum_age": 4},
+    "hunt":      {"duration": 6, "skill": "hunting", "minimum_age": 12},
+    "consume":   {"duration": 1},
+    "fire":      {"duration": 2, "minimum_age": 8},
+    "transfer":  {"duration": 1, "minimum_age": 2},
+    "drop":      {"duration": 1, "minimum_age": 1},
+    "pick_up":   {"duration": 1, "minimum_age": 1},
+    "say":       {"duration": 1},
+    "write":     {"duration": 2, "minimum_age": 6},
+    "read":      {"duration": 1, "minimum_age": 6},
+    "build":     {"duration": 8, "skill": "building", "minimum_age": 12},
+    "work":      {"duration": 4, "skill": "building", "minimum_age": 8},
+    "upgrade":   {"duration": 12, "skill": "building", "minimum_age": 12},
+    "craft":     {"duration": 6, "skill": "crafting", "minimum_age": 8},
+    "look":      {"duration": 2, "skill": "perception"},
+    "take":      {"duration": 1, "skill": "combat", "minimum_age": 6},
+    "strike":    {"duration": 1, "skill": "combat", "minimum_age": 10},
+    "sleep":     {"duration": 64, "minimum_duration": 8, "maximum_duration": 512},
+    "intimacy":  {"duration": 6, "minimum_age": 18},
+    "carry":     {"duration": 1, "minimum_age": 10},
+    "put_down":  {"duration": 1},
+    "nurse":     {"duration": 4, "minimum_age": 18},
+    "store":     {"duration": 1, "minimum_age": 2},
+    "retrieve":  {"duration": 1, "minimum_age": 2},
+    "preserve":  {"duration": 8, "skill": "crafting", "minimum_age": 8},
+    "plant":     {"duration": 4, "skill": "gathering", "minimum_age": 4},
+    "cultivate": {"duration": 6, "skill": "gathering", "minimum_age": 6},
+    "tame":      {"duration": 6, "skill": "herding", "minimum_age": 8},
+    "lead":      {"duration": 1, "minimum_age": 4},
+    "tend":      {"duration": 4, "skill": "medicine", "minimum_age": 6}
+  }
+}

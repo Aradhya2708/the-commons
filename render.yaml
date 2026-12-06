@@ -1,0 +1,16 @@
+# Render blueprint: New > Blueprint, pick this repository. Free plan.
+# The free plan sleeps after 15 idle minutes (the world's clock stops while it
+# sleeps) and its disk is wiped on every deploy. See docs/DEPLOY.md.
+services:
+  - type: web
+    name: the-commons
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: COMMONS_ADMIN_TOKEN
+        generateValue: true
+      - key: COMMONS_JOIN_CODE
+        sync: false
+      - key: COMMONS_REPO_URL
+        sync: false

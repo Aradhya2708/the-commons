@@ -1,0 +1,103 @@
+:root {
+  --bg: #14171f; --panel: #1d212c; --line: #2c3242; --text: #e6e9f0; --muted: #8a93a8;
+  --accent: #f2c14e; --bad: #e86a5a; --good: #6cc68a;
+  font: 13px/1.4 ui-monospace, "Cascadia Mono", Consolas, monospace;
+  color: var(--text); background: var(--bg);
+}
+* { box-sizing: border-box; }
+body { margin: 0; height: 100vh; display: grid; grid-template-rows: auto 1fr auto; overflow: hidden; }
+button, select, input { font: inherit; color: inherit; }
+button { background: var(--line); border: 1px solid #3a4256; border-radius: 4px; padding: 4px 10px; cursor: pointer; }
+button:hover { border-color: var(--accent); }
+select { background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 3px 6px; }
+button.active { background: var(--accent); color: #1a1a1a; border-color: var(--accent); }
+
+header { display: flex; align-items: center; gap: 14px; padding: 6px 12px; background: var(--panel); border-bottom: 1px solid var(--line); }
+header h1 { font-size: 15px; margin: 0; letter-spacing: .5px; color: var(--accent); }
+.modes { display: flex; gap: 4px; }
+#clock { margin-left: auto; }
+#speed-bar { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; }
+#speed-bar input { width: 110px; accent-color: var(--accent); }
+#speed-bar output { min-width: 58px; color: var(--text, inherit); }
+#status { color: var(--muted); min-width: 120px; text-align: right; }
+
+main { display: flex; min-height: 0; }
+#game { flex: 1; min-width: 0; position: relative; }
+#game canvas { display: block; }
+#panel { width: 320px; overflow-y: auto; display: flex; flex-direction: column; background: var(--panel); border-left: 1px solid var(--line); overflow: hidden; }
+#panel.hidden { display: none; }
+#panel section { padding: 8px 10px; border-bottom: 1px solid var(--line); }
+#panel section.grow { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+#panel h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin: 0 0 6px; }
+
+#people { list-style: none; margin: 0; padding: 0; max-height: 180px; overflow-y: auto; }
+#people li { display: flex; gap: 8px; align-items: center; padding: 2px 4px; border-radius: 3px; cursor: pointer; }
+#people li:hover, #people li.selected { background: var(--line); }
+#people li.dead { opacity: .45; text-decoration: line-through; }
+.swatch { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+#people .doing { margin-left: auto; color: var(--muted); }
+
+#selected dl, #me dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 0; }
+#selected dt, #me dt { color: var(--muted); }
+#selected dd, #me dd { margin: 0; }
+.bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin-top: 5px; }
+.bar > i { display: block; height: 100%; background: var(--good); }
+.bar.low > i { background: var(--bad); }
+
+#events { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; }
+#events li { padding: 2px 0; border-bottom: 1px dotted var(--line); }
+#events .t { color: var(--muted); margin-right: 6px; }
+#events .birth { color: var(--good); }
+#events .death { color: var(--bad); }
+
+footer { display: flex; align-items: center; gap: 12px; padding: 6px 12px; background: var(--panel); border-top: 1px solid var(--line); }
+footer[hidden] { display: none; }
+#scrub { flex: 1; accent-color: var(--accent); }
+
+dialog { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 8px; max-width: 420px; }
+dialog::backdrop { background: rgba(0, 0, 0, .6); }
+dialog label { display: flex; flex-direction: column; gap: 4px; margin: 10px 0; }
+dialog input { background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 6px; }
+.muted { color: var(--muted); }
+.error { color: var(--bad); min-height: 1em; }
+
+/* ---- play and god ---- */
+section[hidden] { display: none !important; }
+#panel h3 { font-size: 11px; color: var(--muted); margin: 8px 0 4px; text-transform: uppercase; letter-spacing: 1px; }
+input, select { background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 3px 6px; min-width: 0; }
+.row { display: flex; gap: 6px; align-items: center; margin: 4px 0; flex-wrap: wrap; }
+.row input:not(.narrow) { flex: 1; }
+.narrow { width: 64px; }
+.buttons { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0; }
+.buttons button, .goods button, .tools button { padding: 2px 8px; font-size: 12px; }
+.goods { list-style: none; margin: 0; padding: 0; }
+.goods li { display: flex; gap: 6px; align-items: center; padding: 1px 0; }
+.goods li button:first-of-type { margin-left: auto; }
+.tools { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0 4px; }
+.params { display: flex; flex-direction: column; gap: 4px; }
+.field { display: flex; gap: 6px; align-items: center; justify-content: space-between; }
+.field input, .field select { flex: 1; max-width: 180px; }
+button.danger { border-color: var(--bad); color: var(--bad); }
+button.quiet { background: none; border: none; color: var(--muted); }
+.small { font-size: 12px; }
+#say-form { margin: 0; }
+#events .voice, #events .god { color: var(--accent); }
+#me .death { color: var(--bad); }
+
+#menu { position: fixed; z-index: 20; background: var(--panel); border: 1px solid #3a4256; border-radius: 6px;
+        padding: 4px; min-width: 180px; box-shadow: 0 6px 20px rgba(0,0,0,.5); display: flex; flex-direction: column; }
+#menu[hidden] { display: none; }
+#menu .menu-title { color: var(--muted); padding: 4px 8px; font-size: 12px; }
+#menu button { text-align: left; background: none; border: 1px solid transparent; }
+#menu button:hover { background: var(--line); border-color: var(--accent); }
+#menu hr { border: none; border-top: 1px solid var(--line); margin: 3px 0; width: 100%; }
+
+#toast { position: fixed; left: 50%; bottom: 60px; transform: translateX(-50%); z-index: 30; padding: 8px 14px;
+         border-radius: 6px; background: #3a1f22; border: 1px solid var(--bad); max-width: 60vw; }
+#toast.ok { background: #1f3a29; border-color: var(--good); }
+#toast[hidden] { display: none; }
+
+dialog { max-width: 460px; width: 100%; }
+.tabs { display: flex; gap: 4px; margin: 8px 0; }
+.tabs button.active { background: var(--accent); color: #1a1a1a; }
+dialog .row label { flex: 1; }

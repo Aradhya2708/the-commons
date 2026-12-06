@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>The Commons</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>The Commons</h1>
+    <nav class="modes" aria-label="Mode">
+      <button data-mode="spectate" type="button" hidden>Watch</button>
+      <button data-mode="live" type="button" hidden>Watch</button>
+      <button data-mode="replay" type="button" hidden>Replay</button>
+      <button data-mode="god" type="button" hidden>God</button>
+      <button data-mode="play" type="button" hidden>Play</button>
+    </nav>
+    <span id="clock">—</span>
+    <label id="speed-bar" title="How fast time runs in the world (needs the researcher token)">
+      <span>Speed</span>
+      <input id="tick-speed" type="range" min="0" max="9" step="1" value="6">
+      <output id="tick-speed-text">—</output>
+    </label>
+    <span id="status" role="status">not connected</span>
+    <button id="toggle-panel" type="button" title="Show or hide the side panel">☰</button>
+    <button id="sign-out" type="button">Sign out</button>
+  </header>
+
+  <main>
+    <div id="game"></div>
+    <aside id="panel">
+      <!-- data-modes: which modes show this section -->
+      <section data-modes="god" id="god-tools"></section>
+      <section data-modes="play" id="me"></section>
+      <section data-modes="" id="public-view">   <!-- researchers only; main.js fills data-modes -->
+        <h2>What visitors see</h2>
+        <div class="field"><label for="public-watch">Watching</label>
+          <select id="public-watch">
+            <option value="off">nobody can watch</option>
+            <option value="0">live</option>
+            <option value="43">1 world hour behind</option>
+            <option value="256">a quarter day behind</option>
+            <option value="512">half a day behind</option>
+          </select></div>
+        <label class="field"><span>Names</span><input type="checkbox" id="public-names"> shown to visitors</label>
+        <p class="muted small" id="public-note"></p>
+      </section>
+      <section data-modes="live replay god spectate">
+        <h2>People <span id="population">0</span></h2>
+        <ul id="people"></ul>
+      </section>
+      <section data-modes="live replay god play spectate">
+        <h2>Selected</h2>
+        <div id="selected" class="muted">Click someone or somewhere on the map.</div>
+      </section>
+      <section data-modes="play">
+        <form id="say-form" class="row">
+          <select id="say-volume" aria-label="How">
+            <option value="whisper">whisper</option><option value="speak" selected>say</option>
+            <option value="shout">shout</option><option value="write">write here</option>
+          </select>
+          <input id="say-text" maxlength="500" placeholder="Words… (Enter)" autocomplete="off">
+        </form>
+      </section>
+      <section class="grow" data-modes="live replay god play">
+        <h2 id="events-title">Happenings</h2>
+        <ol id="events"></ol>
+      </section>
+    </aside>
+  </main>
+
+  <footer id="timeline" hidden>
+    <button id="play" type="button">▶</button>
+    <label>Speed
+      <select id="speed">
+        <option value="1">1 tick/s</option><option value="4">4</option><option value="8" selected>8</option>
+        <option value="32">32</option><option value="128">128</option><option value="512">512</option>
+      </select>
+    </label>
+    <input id="scrub" type="range" min="0" max="0" value="0" aria-label="Replay position">
+    <span id="position">—</span>
+  </footer>
+
+  <div id="menu" role="menu" hidden></div>
+  <div id="toast" role="alert" hidden></div>
+
+  <dialog id="connect">
+    <h2>The Commons</h2>
+    <p class="muted">Engine: <code id="engine-url"></code> · <a href="/">home</a></p>
+    <p><button type="button" id="just-watch" class="quiet">Just watch</button>
+       <span class="muted small">no account; the public view runs a little behind</span></p>
+    <nav class="tabs">
+      <button type="button" data-tab="join" class="active">Join</button>
+      <button type="button" data-tab="player">I have an agent</button>
+      <button type="button" data-tab="researcher">Researcher</button>
+    </nav>
+
+    <form data-panel="join" id="join-form">
+      <p>Join this world as a new person. You will see only what your person sees.</p>
+      <label>Join code <input name="code" required autocomplete="off"></label>
+      <label>Your name <input name="name" required maxlength="80"></label>
+      <div class="row">
+        <label>Sex <select name="sex"><option value="">random</option><option>female</option><option>male</option></select></label>
+        <label>Age <input name="age" type="number" min="18" max="80" placeholder="random"></label>
+      </div>
+      <button>Join</button>
+    </form>
+
+    <form data-panel="player" id="player-form" hidden>
+      <div id="saved-agents"></div>
+      <label>Agent credential <input name="token" type="password" required autocomplete="off"></label>
+      <button>Play</button>
+    </form>
+
+    <form data-panel="researcher" id="researcher-form" hidden>
+      <p>Watch the true world live, replay it, or play god. Needs the researcher token printed when the world starts.</p>
+      <label>Researcher token <input name="token" type="password" required autocomplete="off"></label>
+      <button>Enter</button>
+    </form>
+
+    <p class="muted small">Agent credentials you use here are kept in this browser so you can come back. Anyone with one can play that person.</p>
+    <p id="connect-error" class="error" role="alert"></p>
+  </dialog>
+
+  <script src="vendor/phaser.min.js"></script>
+  <script type="module" src="main.js"></script>
+</body>
+</html>
