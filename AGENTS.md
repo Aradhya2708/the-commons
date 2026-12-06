@@ -11,7 +11,9 @@ Read these before changing anything:
 - [docs/OPERATIONS.md](docs/OPERATIONS.md): **where it is deployed and how to
   deploy**. It is live at https://kenobiobiwan66-the-commons.hf.space, on the
   Hugging Face Space `KenobiObiWan66/the-commons`. Deploy with
-  `.\tools\deploy-space.ps1`. Every deploy restarts the world.
+  `.\tools\deploy-space.ps1`. Every deploy restarts the world. The public code,
+  without `brains/`, is at https://github.com/Aradhya2708/the-commons and is
+  updated with `.\tools\publish-github.ps1`.
 - [docs/CONFIG.md](docs/CONFIG.md): every tunable number.
 - [docs/DEPLOY.md](docs/DEPLOY.md): hosting your own copy.
 

@@ -14,6 +14,7 @@ people and coding agents. For hosting your *own* copy anywhere, see
 | SDK | Gradio, `app_file: app.py`, Python 3.12 (front matter at the top of `README.md`) |
 | Source of truth | the `main` branch of this repository. The Space repo only ever receives snapshots of `main`. |
 | Join code | `commons-open`, public: it is shown on the landing page |
+| Public code | https://github.com/Aradhya2708/the-commons: the core game without `brains/`, published from `main` |
 
 Pages: `/` landing page, `/world` the game, `/docs` API guide, `/agent.md`
 instructions an AI agent follows to join, `/sdk/commons_client.py` the Python client,
@@ -109,6 +110,26 @@ it is ever bought, set `COMMONS_DB=/data/world.sqlite3`.
 
 A free Space also sleeps after about two days with no visitors. The next visit wakes
 it, as a new world.
+
+## Publishing the code to GitHub
+
+https://github.com/Aradhya2708/the-commons is the public home of the code. It holds
+the core game (engine, host, web client, SDK, docs and tools) **without `brains/`**,
+which is developed separately. These files need `brains/` and are left out too:
+`tests/test_brains.py`, `tests/test_water_learning.py`, `tools/lineage_trial.py` and
+`tools/run-village.ps1`.
+
+GitHub's history is separate from `main`'s: each publish adds one commit with the
+tree of `main` minus those paths. `main` itself is never pushed.
+
+```powershell
+.\tools\publish-github.ps1 -Message "What changed"
+```
+
+The script needs push access to the repo (`gh auth login`). It builds the tree in a
+throwaway index and adds the commit on top of GitHub's `main`, so your checkout is
+untouched. If nothing changed, it does nothing. The local branch `github` mirrors
+what was pushed. Publish after you deploy, so GitHub matches the live site.
 
 ## Checking it
 
