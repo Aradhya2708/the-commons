@@ -26,7 +26,7 @@ from ..rules import RuleError
 from ..senses import observation
 from ..state import VERSION, body, occupied
 from ..world.terrain import distance, walkable
-from . import frames
+from . import conversations, frames
 from .broadcast import Broadcast
 from .storage import Store
 
@@ -50,6 +50,7 @@ class Service:
         self.clock = None
         self.clock_config_lock = threading.Lock()
         self.store = Store(path)
+        self.speech = conversations.SpeechLog(self.store)
         with self.store.transaction() as db:
             state = self.store.read(db)
             if state is None:
@@ -287,6 +288,22 @@ class Service:
             blobs = self.store.frames(db, start, count)
         return {'first': first, 'last': last, 'recording': self.record_frames,
                 'frames': [frames.unpack(b) for b in blobs]}
+
+    # ---- conversations (researcher only: true speakers and listeners) ----------------
+
+    def conversations(self, token, agent, partner=None, until=None, version=None):
+        """Without `partner`: everyone `agent` has spoken with, most recent first.
+        With `partner` (an id, or 'nobody'): every line between the two.
+        Pass the `version` of the last answer to get {'unchanged': true} if nothing is new.
+        Read from memory (conversations.SpeechLog): never takes the world's write lock."""
+        self.admin(token)
+        log = self.speech
+        log.refresh()
+        if not log.knows(agent) or not (partner in (None, conversations.NOBODY) or log.knows(partner)):
+            raise RuleError('No such person')
+        if version is not None and version == log.version(agent, until):
+            return {'unchanged': True, 'version': version}
+        return log.summary(agent, until) if partner is None else log.thread(agent, partner, until)
 
 
 def _name(data):

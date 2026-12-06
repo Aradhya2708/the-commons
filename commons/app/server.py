@@ -16,6 +16,7 @@ Routes (all under /api/v1):
     GET  research/frame              the current true frame
     GET  research/frames?from=T&count=N   recorded frames, for replay
     GET  research/stream             live true frames as server-sent events
+    GET  research/conversations?agent=ID[&with=ID|nobody][&version=V]   who someone spoke with / one thread
     GET/POST research/admission      is joining open / open it with {"code"} or close with {"code": null}
     POST research/god                intervene, e.g. {"power": "speak", "x": 3, "y": 4, "text": "..."}
     POST agents, clock, clock/step   admit by hand; tick_seconds / paused; one tick while paused
@@ -102,6 +103,11 @@ def handler_for(service, allowed_origins=()):
                 if path == "/api/v1/research/frames":
                     return self.respond(200, service.recorded_frames(
                         token, self.query(parsed, "from", 0), self.query(parsed, "count", 256)))
+                if path == "/api/v1/research/conversations":
+                    query = parse_qs(parsed.query)
+                    return self.respond(200, service.conversations(
+                        token, query.get("agent", [""])[0], query.get("with", [None])[0],
+                        version=query.get("version", [None])[0]))
                 if path == "/api/v1/research/stream":
                     return self.stream(service.current_frame(token))
                 if path == "/api/v1/frame":

@@ -98,6 +98,26 @@ class Host(WorldCase):
         self.assertTrue(all(f['events'] == [] for f in feed['frames']))
         self.assertEqual(json.loads(self.fetch('/api/v1/public/map')[2])['delay'], 4)
 
+    def test_spectators_read_past_conversations_by_face(self):
+        self.start()
+        self.act(self.a, type='say', text='hello B')
+        listing = lambda: json.loads(self.fetch(f'/api/v1/public/conversations?agent={self.face(self.a)}')[2])
+        self.assertEqual(listing()['partners'], [])                     # still inside the delay
+        self.ticks(4)
+        partners = listing()['partners']
+        self.assertEqual([(p['id'], p['name']) for p in partners], [(self.face(self.b), None)])
+        thread = json.loads(self.fetch(f'/api/v1/public/conversations?agent={self.face(self.a)}'
+                                       f'&with={self.face(self.b)}')[2])
+        self.assertEqual([(l['speaker'], l['text']) for l in thread['lines']], [(self.face(self.a), 'hello B')])
+        self.assertNotIn(self.id(self.a), json.dumps(thread))
+        self.assertEqual(self.status(f'/api/v1/public/conversations?agent={self.id(self.a)}'), 404)
+        again = f'/api/v1/public/conversations?agent={self.face(self.a)}&version={thread["version"]}'
+        self.assertTrue(json.loads(self.fetch(again + f'&with={self.face(self.b)}')[2])['unchanged'])
+        self.fetch('/api/v1/public/settings', data=json.dumps({'names': True}).encode(),
+                   headers={'Authorization': 'Bearer admin'})
+        named = json.loads(self.fetch(again)[2])                        # names shown now: a new answer
+        self.assertEqual(named['partners'][0]['name'], 'B')
+
     def test_spectating_can_be_off(self):
         self.start(spectate_delay=None)
         self.assertEqual(self.status('/api/v1/public/map'), 404)

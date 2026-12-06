@@ -32,6 +32,8 @@ Public spectating (no token needed): GET /api/v1/public/map and
 /api/v1/public/frames?from=T&count=N give recorded true frames, but only up to
 the delay ago, so watching cannot help anyone playing now. People appear by face
 only: internal ids and private events are removed, and names unless shown.
+GET /api/v1/public/conversations?agent=FACE[&with=FACE|nobody][&version=V] lists
+who someone has spoken with, or one conversation, under the same delay and naming rules.
 
 What the public sees can be changed while the world runs, by the researcher:
     GET  /api/v1/public/settings   {"spectate": bool, "delay": ticks, "names": bool}
@@ -55,7 +57,9 @@ import time
 from collections import defaultdict, deque
 from pathlib import Path
 from types import SimpleNamespace
-from commons.app import server
+from urllib.parse import parse_qs
+from commons.app import conversations, server
+from commons.rules import RuleError
 from commons.senses.observation import faces, mask
 from commons.state import living
 
@@ -116,6 +120,18 @@ def spectator_frame(frame, mapping, names=False):
     events, and no names unless the researcher shows them."""
     agents = frame['agents'] if names else [a | {'name': None} for a in frame['agents']]
     return mask({**frame, 'agents': agents, 'events': []}, mapping)
+
+
+def unnamed(result):
+    """A conversation listing with every name removed (the host hides names)."""
+    result = dict(result)
+    if 'name' in result:
+        result['name'] = None
+    if 'names' in result:
+        result['names'] = {}
+    if 'partners' in result:
+        result['partners'] = [p | {'name': None} for p in result['partners']]
+    return result
 
 
 class PublicView:
@@ -209,6 +225,8 @@ def site_handler(service, site):
             delay = view.delay
             if path == '/api/v1/public/map':
                 return self.respond(200, service.world_map(admin) | {'delay': delay})
+            if path == '/api/v1/public/conversations':
+                return self.public_conversations(admin, delay)
             if path != '/api/v1/public/frames':
                 return self.respond(404, {'error': 'Route not found'})
             query = dict(part.split('=', 1) for part in self.path.partition('?')[2].split('&') if '=' in part)
@@ -226,6 +244,29 @@ def site_handler(service, site):
             shown = [spectator_frame(f, mapping, view.names) for f in record['frames'] if f['t'] <= newest]
             return self.respond(200, {'frames': shown, 'first': record['first'], 'newest': newest,
                                       'delay': delay})
+
+        def public_conversations(self, admin, delay):
+            """Who someone spoke with (or one conversation), as of the public delay, by face."""
+            query = parse_qs(self.path.partition('?')[2])
+            log = service.speech
+            log.refresh()
+            mapping = log.faces()
+            by_face = {face: identity for identity, face in mapping.items()}
+            agent, partner = by_face.get(query.get('agent', [''])[0]), query.get('with', [None])[0]
+            if partner not in (None, conversations.NOBODY):
+                partner = by_face.get(partner, '')
+            if agent is None or partner == '':
+                return self.respond(404, {'error': 'No such person'})
+            naming = f'.{int(view.names)}'                  # showing or hiding names changes the answer too
+            seen = query.get('version', [''])[0]
+            try:
+                result = service.conversations(admin, agent, partner, until=log.tick - delay,
+                                               version=seen[:-len(naming)] if seen.endswith(naming) else None)
+            except RuleError as error:
+                return self.respond(400, {'error': str(error)})
+            if not view.names:
+                result = unnamed(result)
+            return self.respond(200, mask(result | {'version': result['version'] + naming}, mapping))
 
         def public_settings(self, admin):
             if self.command == 'GET':
